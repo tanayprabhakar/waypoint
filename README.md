@@ -7,7 +7,8 @@
 <p align="center"><b>A calm planner for busy, ADHD-ish heads.<br>It shows you one thing to do, and makes it easy to start.</b></p>
 
 <p align="center">
-  <a href="https://github.com/tanayprabhakar/waypoint/releases/latest">Download for Android</a> ·
+  <a href="https://github.com/tanayprabhakar/waypoint/releases/latest">Android app</a> ·
+  <a href="https://tanayprabhakar.github.io/waypoint/app/">Open in your browser</a> ·
   <a href="https://tanayprabhakar.github.io/waypoint/">See what it does</a> ·
   <a href="#for-developers">Build it yourself</a>
 </p>
@@ -45,12 +46,44 @@ Most to-do apps are built for people whose brains already work like a to-do app.
 - **Home-screen widget**: your one task with **Done** and **Not now**, right on your home screen.
 - **Desktop app (optional)**: the same planner on your computer, with keyboard shortcuts. Link it to your phone by scanning a QR code.
 
-## Install on your Android phone
+## Get Waypoint
 
-1. Download `waypoint-1.0.0.apk` from the [latest release](https://github.com/tanayprabhakar/waypoint/releases/latest).
+| You have… | Best way | Widget | Sync with a computer |
+|---|---|---|---|
+| An Android phone | **The Android app** | Yes | Yes |
+| An iPhone, or any laptop | **The web app**, in your browser | No | No (stays in that browser) |
+| An iPhone and a Mac, and want the real app | **Install by cable** | No | Yes |
+
+### Android
+
+1. Download the `.apk` file from the [latest release](https://github.com/tanayprabhakar/waypoint/releases/latest).
 2. Open it on your phone. Android asks you to allow installs from that app (your browser or Files). Allow it once.
 3. Open **Waypoint**. It works straight away, offline, with nothing to sign up for.
 4. Optional: long-press your home screen → **Widgets** → **Waypoint: Just this**.
+
+### iPhone or laptop: the web app
+
+Open **[tanayprabhakar.github.io/waypoint/app](https://tanayprabhakar.github.io/waypoint/app/)**. It's the same app, running in your browser.
+
+- **iPhone:** in Safari, tap **Share → Add to Home Screen**. It then opens full-screen like a normal app, and works offline.
+- **Laptop:** in Chrome or Edge, click the install icon in the address bar, or just bookmark it.
+
+Your data is saved in that browser on that device only. Clearing Safari's website data deletes it, and it doesn't sync anywhere.
+
+### iPhone by cable (free, for people with a Mac)
+
+Apple only lets apps onto an iPhone through the App Store, TestFlight, or a cable from a Mac. With a free Apple account:
+
+1. Install **Xcode** from the Mac App Store and open it once. In **Xcode → Settings → Accounts**, add your Apple ID.
+2. Plug in your iPhone, unlock it, and tap **Trust This Computer**.
+3. On the iPhone, turn on **Settings → Privacy & Security → Developer Mode**, and restart when asked.
+4. On the Mac, in this project folder, run:
+   ```sh
+   ./scripts/install-iphone.sh
+   ```
+5. The first time, the iPhone says "Untrusted Developer". Go to **Settings → General → VPN & Device Management**, tap your Apple ID and **Trust**.
+
+With a free Apple account, the app stops opening after **7 days**. Run the script again to renew it; your data is kept. Home-screen widgets are Android-only for now.
 
 ## Your first five minutes
 
@@ -60,7 +93,7 @@ Most to-do apps are built for people whose brains already work like a to-do app.
 
 ## Use it on your computer too (optional)
 
-Your phone works fully on its own. If you also want Waypoint on your computer, or a backup of your data, run the small sync server on a computer on the same Wi-Fi:
+Your phone works fully on its own. If you also want your phone's data on your computer, or a backup, run the small sync server on a computer on the same Wi-Fi. (This is different from the web app above: it syncs live with the Android or cable-installed iPhone app.)
 
 ```sh
 npm install
@@ -102,6 +135,7 @@ npm install
 npm test              # core logic and server
 npm run typecheck     # every package
 npm run mobile        # dev build in Expo Go
+./scripts/build-web-app.sh   # the browser version, into docs/app (served by GitHub Pages)
 ```
 
 ### Build a signed release APK

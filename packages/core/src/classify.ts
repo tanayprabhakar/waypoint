@@ -132,6 +132,8 @@ export function breakDown(title: string): string[] {
     [/\b(write|draft|blog|post|essay|report|doc)\b/, ['Open a blank doc and write the title', 'List 3 bullet points you want to say', 'Write one rough sentence per bullet', 'Read it once and fix the worst line']],
     [/\b(email|reply|message|text)\b/, ['Open the thread', 'Write a 2-line reply, no polishing', 'Send it']],
     [/\b(call|phone)\b/, ['Find the number', 'Write the one thing you need from the call', 'Dial']],
+    [/\b(book|appointment|dentist|doctor|haircut|reserve)\b/, ['Find the number or booking page', 'Pick a time that works', 'Book it']],
+    [/\b(buy|order|shop|groceries|get more)\b/, ['Add it to your cart or shopping list', 'Check out, or go get it']],
     [/\b(clean|tidy|organi[sz]e|declutter)\b/, ['Set a 10-minute timer', 'Clear one surface only', 'Take out anything that is trash']],
     [/\b(pay|bill|tax|invoice|bank)\b/, ['Open the banking app or site', 'Find the amount and due date', 'Pay or schedule it', 'Screenshot the receipt']],
     [/\b(learn|study|course|read)\b/, ['Pick the single next chapter or lesson', 'Do 15 minutes of it', 'Write one line about what stuck']],

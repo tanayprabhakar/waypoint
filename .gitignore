@@ -9,3 +9,4 @@ apps/mobile/android/
 *.apk
 *.jks
 dist-apk/
+apps/mobile/ios/

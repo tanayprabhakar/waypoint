@@ -3,14 +3,22 @@
     "name": "Waypoint",
     "slug": "waypoint",
     "scheme": "waypoint",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0b0b0b",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.waypoint.planner"
+      "bundleIdentifier": "app.waypoint.planner",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Waypoint syncs with the Waypoint server on your own computer over your Wi-Fi.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        },
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "2"
     },
     "android": {
       "package": "app.waypoint.planner",
@@ -32,10 +40,17 @@
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
-      ]
+      ],
+      "versionCode": 2
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Waypoint",
+      "shortName": "Waypoint",
+      "themeColor": "#0b0b0b",
+      "backgroundColor": "#0b0b0b"
     },
     "plugins": [
       "expo-router",
@@ -79,7 +94,8 @@
       ]
     ],
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": false,
+      "baseUrl": "/waypoint/app"
     }
   }
 }

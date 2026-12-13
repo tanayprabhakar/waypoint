@@ -125,6 +125,17 @@ export default function Devices() {
     void refresh();
   };
 
+  // a page served over https can't reach the plain-http server on your computer, so the web version stays local
+  if (Platform.OS === 'web') {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: S.gutter, gap: 14 }}>
+        <Serif size={30}>This is the web version.</Serif>
+        <Mute style={{ fontSize: 15 }}>Everything you add is saved in this browser on this device only. It works offline, but it doesn't sync with a computer or another phone.</Mute>
+        <Mute style={{ fontSize: 15 }}>For sync and the home-screen widget, install the Android app, or the iPhone app with a cable. Both are on the Waypoint GitHub page.</Mute>
+      </ScrollView>
+    );
+  }
+
   const status =
     s.sync === 'off' ? 'Only on this phone' :
     s.sync === 'idle' && store.rejectedCount() ? `${store.rejectedCount()} item${store.rejectedCount() === 1 ? '' : 's'} couldn't sync (too large, or the phone's clock is wrong)` :

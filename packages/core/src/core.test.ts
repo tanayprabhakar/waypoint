@@ -124,3 +124,9 @@ test('steps of a deleted task stop surfacing', () => {
   const data = { items: [t('parent', { deleted: true }), t('step', { parentId: 'parent' })], habits: [], logs: [], missions: [], days: [] };
   assert.equal(rankNow(data, '2026-12-13', 'med').length, 0);
 });
+
+test('tiny starts for errands', async () => {
+  const { breakDown } = await import('./classify.ts');
+  assert.equal(breakDown('Buy printer ink')[0], 'Add it to your cart or shopping list');
+  assert.equal(breakDown('Book dentist')[0], 'Find the number or booking page');
+});
