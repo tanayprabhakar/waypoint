@@ -1,0 +1,22 @@
+{
+  "name": "waypoint",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "server"
+  ],
+  "scripts": {
+    "server": "npm run dev -w server",
+    "web": "npm run dev -w web",
+    "mobile": "npm run start -w mobile",
+    "test": "npm test -w @orbit/core && npm test -w server",
+    "typecheck": "npm run typecheck -w @orbit/core && npm run typecheck -w server && npm run typecheck -w web && npm run typecheck -w mobile"
+  },
+  "author": "Tanay Prabhakar <tanayprabhakar10@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tanayprabhakar/waypoint.git"
+  }
+}

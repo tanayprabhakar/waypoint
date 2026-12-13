@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.db
+*.db-*
+.env*
+.expo/
+apps/mobile/android/
+*.apk
+*.jks
+dist-apk/

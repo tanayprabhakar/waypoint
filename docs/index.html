@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waypoint: one thing at a time</title>
+<meta name="description" content="Waypoint is a calm Android planner for busy, ADHD-ish heads. It shows you one thing to do, and makes it easy to start.">
+<meta property="og:title" content="Waypoint: one thing at a time">
+<meta property="og:description" content="A calm planner that shows you one thing to do, and makes it easy to start.">
+<meta property="og:image" content="https://tanayprabhakar.github.io/waypoint/icon-512.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0b0b0b; --card: #141414; --line: #262626; --ink: #f5f5f0; --soft: #b5b5b0; --mute: #8c8c88; --mint: #5ef2b5; --mint-ink: #04140d; --amber: #ffb84d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.55 Manrope, system-ui, sans-serif; }
+  a { color: var(--mint); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  h1, h2 { font-family: 'DM Serif Display', serif; font-weight: 400; line-height: 1.05; margin: 0; }
+  h1 { font-size: clamp(44px, 8vw, 84px); }
+  h2 { font-size: clamp(32px, 5vw, 48px); margin-bottom: 14px; }
+  h3 { font-size: 18px; margin: 0 0 6px; }
+  p { margin: 0; }
+  .lede { font-size: 20px; color: var(--soft); max-width: 560px; }
+  .label { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; font-weight: 800; text-decoration: none; }
+  .btn.primary { background: var(--mint); color: var(--mint-ink); box-shadow: 5px 5px 0 #2a8a63; }
+  .btn.primary:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 #2a8a63; }
+  .btn.ghost { border: 1.5px solid #333; color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--ink); }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--ink); text-decoration: none; }
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; padding: 40px 0 80px; }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+  .phone { width: 100%; max-width: 330px; margin: 0 auto; border: 1px solid #333; border-radius: 34px; padding: 26px 18px 18px; background: #0b0b0b; display: flex; flex-direction: column; gap: 14px; }
+  .bar { height: 12px; background: #1c1c1c; border: 1px solid #333; position: relative; }
+  .bar::before { content: ""; position: absolute; inset: 0 46% 0 0; background: #2a2a2a; }
+  .bar::after { content: ""; position: absolute; left: 54%; top: -5px; bottom: -5px; width: 3px; background: var(--mint); }
+  .row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--mute); }
+  .seg { display: flex; border: 1px solid var(--line); padding: 3px; font-size: 13px; font-weight: 700; color: var(--mute); }
+  .seg span { flex: 1; text-align: center; padding: 8px 0; }
+  .seg .on { background: var(--ink); color: var(--bg); }
+  .just { background: var(--mint); color: var(--mint-ink); padding: 18px; box-shadow: 5px 5px 0 #2a8a63; display: flex; flex-direction: column; gap: 10px; }
+  .just .t { font-family: 'DM Serif Display', serif; font-size: 27px; line-height: 1.1; }
+  .just .tiny { background: rgba(4,20,13,.1); padding: 8px 10px; font-size: 13px; font-weight: 700; }
+  .just .btns { display: flex; gap: 8px; }
+  .just .btns span { flex: 1; height: 42px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--mint-ink); font-weight: 800; font-size: 14px; }
+  .just .btns .solid { background: var(--mint-ink); color: var(--mint); flex: 1.3; }
+  .then { font-size: 14px; color: var(--soft); }
+  .then div { padding: 10px 0; border-bottom: 1px solid #1c1c1c; display: flex; justify-content: space-between; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+  .card { background: var(--card); border: 1px solid var(--line); padding: 22px; }
+  .card p { color: var(--soft); font-size: 15px; }
+  .pain { border-left: 0; }
+  .pain .q { font-family: 'DM Serif Display', serif; font-size: 24px; line-height: 1.15; margin-bottom: 10px; }
+  .fix { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); border-bottom: 1px solid var(--line); }
+  .fix > div { padding: 18px 0; }
+  .fix .feel { color: var(--mute); font-weight: 700; padding-right: 24px; }
+  .fix b { color: var(--ink); }
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+  .steps .card::before { counter-increment: s; content: counter(s); display: block; font-family: 'DM Serif Display', serif; font-size: 40px; color: var(--mint); line-height: 1; margin-bottom: 12px; }
+  .cta { text-align: center; }
+  .cta .lede { margin: 14px auto 28px; }
+  footer { padding: 32px 0 48px; color: var(--mute); font-size: 14px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 820px) {
+    .hero, .grid3, .grid2, .steps { grid-template-columns: minmax(0, 1fr); }
+    .fix { grid-template-columns: minmax(0, 1fr); }
+    .fix .feel { padding-bottom: 0; }
+    section { padding: 56px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><img src="icon.svg" width="34" height="34" alt=""> Waypoint</a>
+    <a class="btn ghost" href="https://github.com/tanayprabhakar/waypoint">GitHub</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="label">A planner for busy, ADHD-ish heads</div>
+      <h1 style="margin-top: 14px">One thing.<br><span style="color: var(--mint)">Easy to start.</span></h1>
+      <p class="lede" style="margin-top: 20px">Waypoint hides the overwhelming list and shows you just the next thing to do, with a tiny first step, a sense of how much day is left, and zero guilt about yesterday.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/tanayprabhakar/waypoint/releases/latest">Download for Android</a>
+        <a class="btn ghost" href="#why">Why it exists</a>
+      </div>
+    </div>
+    <div class="phone" role="img" aria-label="The Today screen: a time-left bar, energy buttons, and one mint card that says Just this: Write the landing page intro, with a tiny start and Done, 5 min and Not now buttons">
+      <div class="label" style="font-size: 11px">Saturday · 3:40 pm</div>
+      <div><div class="bar"></div><div class="row" style="margin-top: 6px"><span>7 am</span><span style="color: var(--ink)">7h 20m left before bed</span><span>11 pm</span></div></div>
+      <div class="seg"><span>Low</span><span class="on">Okay</span><span>Wired</span></div>
+      <div class="just">
+        <div class="label" style="color: var(--mint-ink); font-size: 11px">Just this · ~25 min</div>
+        <div class="t">Write the landing page intro</div>
+        <div class="tiny">Tiny start: open a blank doc and write the title</div>
+        <div class="btns"><span class="solid">Done</span><span>5 min</span><span>Not now</span></div>
+      </div>
+      <div class="then">
+        <div class="label" style="font-size: 11px; border: 0; padding: 4px 0 0">Then, maybe</div>
+        <div><span>Buy printer ink</span><span>5m</span></div>
+        <div style="border: 0"><span>Book dentist</span><span>5m</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="why">
+    <div class="label">The problem</div>
+    <h2>Most to-do apps are built for brains that already work like to-do apps.</h2>
+    <p class="lede">If yours doesn't, a regular planner quietly makes things worse.</p>
+    <div class="grid3">
+      <div class="card pain"><div class="q">"Twenty tasks. I'll do… none of them."</div><p>A long list feels like one huge wall. Too many choices, so you freeze.</p></div>
+      <div class="card pain"><div class="q">"I know what to do. I just can't start."</div><p>"Write report" is clear, but the first move isn't. So it waits another day.</p></div>
+      <div class="card pain"><div class="q">"Wait, it's 6 pm already?"</div><p>Time blindness: the day disappears without you feeling it go.</p></div>
+      <div class="card pain"><div class="q">"Forty overdue. Streak broken. Why bother."</div><p>Red piles and lost streaks punish bad days, so you stop opening the app.</p></div>
+      <div class="card pain"><div class="q">"I had a great idea in the shower…"</div><p>By the time the right app is open, the thought is gone.</p></div>
+      <div class="card pain"><div class="q">"I did nothing today."</div><p>You did plenty. You just can't see it, because finished things vanish.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">How Waypoint helps</div>
+    <h2>Small, kind design decisions.</h2>
+    <div style="margin-top: 24px; border-top: 1px solid var(--line)">
+      <div class="fix"><div class="feel">Overwhelmed by the list</div><div><b>One card: "Just this."</b> Everything else is tucked away, and one tap hides even the next two.</div></div>
+      <div class="fix"><div class="feel">Stuck at the start</div><div><b>A tiny start on every task</b>, like "find the number" or "write one sentence", plus a 5-minute timer to get going.</div></div>
+      <div class="fix"><div class="feel">Losing track of time</div><div><b>A time-left bar</b> that shows how much of your day is left before bed.</div></div>
+      <div class="fix"><div class="feel">Low-energy day</div><div><b>Tap Low</b> and short, easy things come first. No forcing the big stuff.</div></div>
+      <div class="fix"><div class="feel">Guilt about yesterday</div><div><b>"Rolled over. No big deal."</b> Nothing resets. The only rule: don't miss two days in a row.</div></div>
+      <div class="fix"><div class="feel">Forgetting ideas</div><div><b>Capture in two seconds</b> from the + button or the home-screen widget. Sort later, with one swipe each.</div></div>
+      <div class="fix"><div class="feel">Feeling like you did nothing</div><div><b>A Wins screen</b> with everything you finished this week. It's more than it feels like.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">What's inside</div>
+    <h2>Four screens and a widget.</h2>
+    <div class="grid2">
+      <div class="card"><h3>Today</h3><p>The one thing, its tiny start, the time-left bar, energy buttons and one-tap habits.</p></div>
+      <div class="card"><h3>Tasks</h3><p>Today, Soon, Someday and To sort, with "5 min or less" and "Low energy" filters. Big goals show only their next step.</p></div>
+      <div class="card"><h3>Wins</h3><p>Your week's finished things, the days you showed up, habit progress and one gentle pattern it noticed.</p></div>
+      <div class="card"><h3>Library</h3><p>Ideas and notes with #tags, [[links]], link previews, and one old note resurfaced each day.</p></div>
+      <div class="card"><h3>Home-screen widget</h3><p>Your one task with Done and Not now, always in sight without opening the app.</p></div>
+      <div class="card"><h3>Desktop, if you want it</h3><p>The same planner on your computer, linked by scanning one QR code. Syncs live on your Wi-Fi.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Getting started</div>
+    <h2>Five minutes to a clear head.</h2>
+    <div class="steps">
+      <div class="card"><h3>Dump it all</h3><p>Tap + and type everything on your mind, one line each. "Call mom tomorrow 10 min" is understood.</p></div>
+      <div class="card"><h3>Sort it</h3><p>Open To sort and send each line to task, idea, habit or note. Waypoint learns how you sort.</p></div>
+      <div class="card"><h3>Do just this</h3><p>Open Today. Do the one card, or tap Not now. That's the whole app.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Privacy</div>
+    <h2>Your head, your data.</h2>
+    <div class="grid3">
+      <div class="card"><h3>No cloud, no account</h3><p>Everything lives on your phone, and on your own computer if you link one. No ads, no analytics, no tracking.</p></div>
+      <div class="card"><h3>Smart, but local</h3><p>Sorting suggestions come from simple rules and a tiny model trained on your own choices, on your device.</p></div>
+      <div class="card"><h3>Locked down</h3><p>Only the camera asks for permission, just for the pairing QR code. One-time pairing codes, hashed device tokens.</p></div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <img src="icon.svg" width="88" height="88" alt="">
+    <h2 style="margin-top: 18px">Find your next waypoint.</h2>
+    <p class="lede">Free and open source. Android today.</p>
+    <a class="btn primary" href="https://github.com/tanayprabhakar/waypoint/releases/latest">Download the APK</a>
+  </section>
+
+  <footer>
+    <span>Made by Tanay Prabhakar · MIT licence</span>
+    <a href="https://github.com/tanayprabhakar/waypoint">Source on GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
