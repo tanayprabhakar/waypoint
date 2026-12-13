@@ -66,7 +66,7 @@ Most to-do apps are built for people whose brains already work like a to-do app.
 Open **[tanayprabhakar.github.io/waypoint/app](https://tanayprabhakar.github.io/waypoint/app/)**. It's the same app, running in your browser.
 
 - **iPhone:** in Safari, tap **Share → Add to Home Screen**. It then opens full-screen like a normal app, and works offline.
-- **Laptop:** in Chrome or Edge, click the install icon in the address bar, or just bookmark it.
+- **Laptop:** it switches to a desktop layout with a sidebar. Press **Ctrl/Cmd + K** to capture, **Ctrl/Cmd + Enter** to save, **Esc** to close, and **1–4** to switch screens. In Chrome or Edge you can also install it from the address bar.
 
 Your data is saved in that browser on that device only. Clearing Safari's website data deletes it, and it doesn't sync anywhere.
 

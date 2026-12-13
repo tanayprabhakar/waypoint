@@ -22,7 +22,8 @@ const head = [
   '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
   '<meta name="apple-mobile-web-app-title" content="Waypoint">',
   '<meta name="theme-color" content="#0b0b0b">',
-  '<style>html,body{background:#0b0b0b}</style>',
+  // text fields show focus with their cursor; buttons keep the browser's focus ring for keyboard users
+  '<style>html,body{background:#0b0b0b}input:focus,textarea:focus{outline:none}</style>',
   "<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/waypoint/app/sw.js'))</script>",
 ].join('');
 const index = path.join(out, 'index.html');

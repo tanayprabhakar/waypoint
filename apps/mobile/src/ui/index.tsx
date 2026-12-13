@@ -6,6 +6,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
   type StyleProp,
   type TextInputProps,
   type TextProps,
@@ -29,6 +30,14 @@ const t = StyleSheet.create({
   body: { fontFamily: F.body, fontSize: 16, lineHeight: 23, color: C.ink },
   label: { fontFamily: F.bold, fontSize: 12, color: C.mute },
 });
+
+/** Laptops and tablets: sidebar navigation and a centred reading column instead of the phone layout. */
+export const WIDE = 900;
+export const CONTENT = 760;
+export function useWide() {
+  const { width } = useWindowDimensions();
+  return { wide: width >= WIDE, width };
+}
 
 export const tap = () => Haptics.selectionAsync().catch(() => {});
 export const success = () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});

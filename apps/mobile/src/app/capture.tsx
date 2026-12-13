@@ -9,6 +9,9 @@ import { C, F, S } from '@/theme';
 
 const KIND_LABEL = { task: 'Task', idea: 'Idea', note: 'Note', routine: 'Routine' } as const;
 
+// opened straight from a link or the widget there is no screen to go back to, so go to Today
+const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 export default function Capture() {
   const s = useOrbit();
   const insets = useSafeAreaInsets();
@@ -32,7 +35,7 @@ export default function Capture() {
     });
     setText('');
     setCount(c => c + 1);
-    if (!again) router.back();
+    if (!again) close();
   };
 
   const chips = p ? [
@@ -48,7 +51,7 @@ export default function Capture() {
       <View style={{ flex: 1, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingHorizontal: S.gutter, paddingBottom: insets.bottom + 12, gap: 16 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Label>Capture · sort it later</Label>
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
+          <Pressable onPress={() => close()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
             <Text style={{ color: C.mute, fontFamily: F.bold, fontSize: 15 }}>Close</Text>
           </Pressable>
         </Row>
@@ -62,6 +65,12 @@ export default function Capture() {
           selectionColor={C.mint}
           style={{ fontFamily: 'DMSerifDisplay_400Regular', fontSize: 34, lineHeight: 40, color: C.ink, flex: 1, textAlignVertical: 'top', outlineWidth: 0 }}
           accessibilityLabel="Capture text"
+          // laptops: Cmd/Ctrl+Enter saves, Esc closes
+          onKeyPress={e => {
+            const k = e.nativeEvent as unknown as { key: string; metaKey?: boolean; ctrlKey?: boolean };
+            if (k.key === 'Escape') close();
+            else if (k.key === 'Enter' && (k.metaKey || k.ctrlKey)) save(false);
+          }}
         />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, minHeight: 30 }}>
           {chips.map((c, i) => (
