@@ -75,7 +75,7 @@ export default function Today() {
   const elapsed = timer && card && timer.id === card.id ? tick - timer.at : null;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 18 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 18 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Serif size={38}>Today</Serif>
         <Row style={{ gap: 14 }}>

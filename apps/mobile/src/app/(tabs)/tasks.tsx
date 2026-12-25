@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayLabel, parseCapture, taskBuckets, type Item } from '@orbit/core';
@@ -41,7 +41,7 @@ export default function Tasks() {
   const dated = b.today.filter(i => i.due);
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: C.bg }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: S.gutter, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
         <Serif size={38}>Tasks</Serif>
         <Seg<Tab> value={tab} onChange={setTab} options={[['today', 'Today'], ['soon', 'Upcoming'], ['someday', 'Someday'], ['goals', 'Goals']]} />

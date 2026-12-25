@@ -45,7 +45,7 @@ export default function Capture() {
   const label = KINDS.find(([k]) => k === kind)?.[1].toLowerCase();
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: C.bg }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flex: 1, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingHorizontal: S.gutter, paddingBottom: insets.bottom + 12, gap: 14 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: F.bold, fontSize: 16, color: C.ink }}>Add something</Text>

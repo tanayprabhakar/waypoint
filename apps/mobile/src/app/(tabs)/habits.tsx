@@ -26,7 +26,7 @@ export default function Habits() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 18 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 18 }}>
       <Serif size={38}>Habits</Serif>
       {habits.length > 0 && <Mute style={{ fontSize: 15 }}>Tap one when you've done it. Tap again to undo.</Mute>}
       {habits.length === 0 ? (
@@ -105,7 +105,7 @@ function HabitForm({ h, initial, onClose }: { h: Habit | null; initial?: Partial
           <KindPicker kind="routine" onPick={k => { onClose(); changeKind(h, k); }} />
         </View>
       )}
-      <Input label="What" value={title} onChangeText={setTitle} placeholder="Gym, read, no phone after 11pm" autoFocus={!h} />
+      <Input label="What" value={title} onChangeText={setTitle} onSubmitEditing={save} returnKeyType="done" placeholder="Gym, read, no phone after 11pm" autoFocus={!h} />
       <Label>Type</Label>
       <Seg<HabitMode> value={mode} options={[['check', 'Do it'], ['amount', 'Track amount'], ['avoid', 'Avoid it']]} onChange={setMode} />
       {mode === 'avoid' ? (
