@@ -48,7 +48,7 @@ export function findPatterns(data: Data, today: string, lookback = 56): Insight[
     // habit done today -> how did the rest of the day go?
     const r = compare(d => hitOn(h, s.idx, d), 'steps');
     if (r && r.diff >= 15)
-      out.push({ title: `${h.title} lifts the day`, body: `On days you hit "${h.title}", you finish noticeably more mission steps (+${r.diff}%).`, strength: r.diff });
+      out.push({ title: `${h.title} lifts the day`, body: `On days you hit "${h.title}", you finish noticeably more goal steps (+${r.diff}%).`, strength: r.diff });
     // habit missed after the previous day was weak
     if (h.period !== 'day' && h.mode !== 'check') continue;
     const prevBad = compare(d => {
@@ -87,7 +87,7 @@ export function weeklyReport(data: Data, today: string, inboxCount: number) {
   const p = now.parts;
   const pct = (v: number | null) => (v === null ? null : Math.round(v * 100));
   const lines: string[] = [];
-  const named: [string, number | null][] = [['habits', pct(p.habits)], ['mission steps', pct(p.steps)], ['daily wins', pct(p.wins)]];
+  const named: [string, number | null][] = [['habits', pct(p.habits)], ['goal steps', pct(p.steps)], ['daily wins', pct(p.wins)]];
   const tracked = named.filter((x): x is [string, number] => x[1] !== null).sort((a, b) => b[1] - a[1]);
   if (tracked.length) {
     const [best] = tracked;
@@ -99,7 +99,7 @@ export function weeklyReport(data: Data, today: string, inboxCount: number) {
     const d = now.total - last.total;
     lines.push(d >= 0 ? `Up ${d} points on last week.` : `Down ${-d} points. That's a dent, not a reset.`);
   }
-  if (inboxCount > 10) lines.push(`${inboxCount} captures are waiting in the inbox. A 2-minute sweep clears the head.`);
+  if (inboxCount > 10) lines.push(`${inboxCount} things are waiting to be sorted. Two minutes clears your head.`);
 
   const idx = s.idx;
   const habitRows = data.habits
@@ -112,7 +112,7 @@ export function weeklyReport(data: Data, today: string, inboxCount: number) {
     });
   const suggestion =
     p.habits !== null && p.habits < 0.5 ? 'Shrink one habit to a 2-minute version for next week.'
-    : p.steps !== null && p.steps < 0.5 ? 'Pick one mission and make its next step tiny enough to start today.'
+    : p.steps !== null && p.steps < 0.5 ? 'Pick one goal and make its next step tiny enough to start today.'
     : p.wins !== null && p.wins < 0.6 ? 'Pick fewer wins each morning: one done beats three planned.'
     : 'Keep the same plan. Consistency is the win.';
   return { total: now.total, previous: last.total, parts: p, lines, habitRows, suggestion };

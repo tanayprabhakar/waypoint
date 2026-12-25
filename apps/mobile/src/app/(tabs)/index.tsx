@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { breakDown, indexLogs, progress, rankNow, type Card as NowCard, type Energy, type Habit } from '@orbit/core';
 import { prefs, store, useOrbit, useToday } from '@/lib/store';
-import { completeItem, logHabit, snooze, splitItem } from '@/lib/actions';
-import { Bar, Body, Card, Input, Label, Mute, PopButton, Row, Seg, Serif, success, tap } from '@/ui';
+import { finishItem, logHabit, moveToTomorrow, snooze, splitItem } from '@/lib/actions';
+import { Bar, Body, Card, Input, Label, Mute, PopButton, Row, Seg, Serif, TextLink, success, tap } from '@/ui';
 import { Sheet } from '@/ui/Sheet';
+import { ItemMenu } from '@/ui/ItemMenu';
 import { AmountSheet } from '@/ui/AmountSheet';
 import { C, F, S } from '@/theme';
 
@@ -26,6 +26,7 @@ export default function Today() {
   const [timer, setTimer] = useState<{ id: string; at: number } | null>(null);
   const [tick, setTick] = useState(Date.now());
   const [calm, setCalm] = useState(prefs.get('calm') === '1');
+  const [menu, setMenu] = useState<string | null>(null);
   const [land, setLand] = useState(false);
   const [amountFor, setAmountFor] = useState<string | null>(null);
 
@@ -38,7 +39,7 @@ export default function Today() {
   const visible = cards.filter(c => !skipped.includes(c.id));
   const card: NowCard | undefined = visible[0] ?? cards[0];
   const then = visible.slice(1, 3);
-  const hidden = Math.max(visible.length - 3, 0);
+  const fresh = !s.items.length && !s.habits.length && !s.missions.length;
   const inbox = s.items.filter(i => i.kind === 'inbox').length;
   const idx = useMemo(() => indexLogs(s.logs), [s.logs]);
   const habits = s.habits.filter(h => !h.archived && h.mode !== 'avoid').slice(0, 4);
@@ -59,7 +60,7 @@ export default function Today() {
   };
   const done = (c: NowCard) => {
     success();
-    if (c.kind === 'item') completeItem(c.id);
+    if (c.kind === 'item') finishItem(c.item);
     else if (c.habit.mode === 'amount') return setAmountFor(c.habit.id);
     else logHabit(c.habit);
     setTimer(null);
@@ -76,36 +77,33 @@ export default function Today() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 18 }}>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Label>{now.toLocaleDateString(undefined, { weekday: 'long' })} · {now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</Label>
-        <Row>
+        <Serif size={38}>Today</Serif>
+        <Row style={{ gap: 14 }}>
           <SyncDot state={s.sync} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Linked devices and settings" onPress={() => router.push('/devices')} hitSlop={12} style={{ padding: 10 }}>
-            <Svg width={22} height={22} viewBox="0 0 24 24">
-              <Circle cx="12" cy="12" r="3" stroke={C.mute} strokeWidth={1.6} fill="none" />
-              <Path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke={C.mute} strokeWidth={1.6} />
-            </Svg>
-          </Pressable>
+          <TextLink title="Progress" onPress={() => router.push('/progress')} />
+          <TextLink title="Settings" onPress={() => router.push('/devices')} />
         </Row>
       </Row>
 
-      <View style={{ gap: 6 }} accessible accessibilityLabel={leftText}>
-        <View style={{ height: 14, backgroundColor: C.raised, borderWidth: 1, borderColor: C.lineHi }}>
-          <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${dayRatio * 100}%`, backgroundColor: '#2a2a2a' }} />
-          <View style={{ position: 'absolute', left: `${dayRatio * 100}%`, top: -5, bottom: -5, width: 3, backgroundColor: C.mint }} />
-        </View>
+      <View style={{ gap: 8 }} accessible accessibilityLabel={leftText}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <Mute style={{ fontSize: 12 }}>7 am</Mute>
-          <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.ink }}>{leftText}</Text>
-          <Mute style={{ fontSize: 12 }}>11 pm</Mute>
+          <Label>{now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</Label>
+          <Label style={{ color: C.ink }}>{leftText}</Label>
         </Row>
+        <Bar ratio={dayRatio} color={C.mint} />
       </View>
 
-      <Seg<Energy> value={energy} options={[['low', 'Low'], ['med', 'Okay'], ['high', 'Wired']]} onChange={e => store.setDay(today, { energy: e })} />
+      {!fresh && (
+        <View style={{ gap: 8 }}>
+          <Label>How's your energy?</Label>
+          <Seg<Energy> value={energy} options={[['low', 'Low'], ['med', 'Okay'], ['high', 'High']]} onChange={e => store.setDay(today, { energy: e })} />
+        </View>
+      )}
 
       {card ? (
         <Card raised style={{ padding: 20, gap: 12, backgroundColor: C.mint, borderColor: C.mint }}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Label style={{ color: C.mintInk }}>{card.kind === 'item' ? 'Just this' : card.reason}</Label>
+            <Label style={{ color: C.mintInk }}>{card.kind === 'item' ? 'Just this' : 'Just this · habit'}</Label>
             {card.kind === 'item' && card.item.minutes ? <Label style={{ color: C.mintInk }}>~{card.item.minutes} min</Label> : null}
           </Row>
           {card.kind === 'item' && card.mission && <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.mintInk }}>{card.mission.title}</Text>}
@@ -115,7 +113,7 @@ export default function Today() {
               <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.mintInk }}>Tiny start: {breakDown(card.item.title)[0]}</Text>
             </View>
           ) : (
-            <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.mintInk }}>{card.progress.hits} of {card.progress.target} {card.habit.period === 'day' ? 'today' : `this ${card.habit.period}`}</Text>
+            <Text style={{ fontFamily: F.semi, fontSize: 13, color: C.mintInk }}>{card.reason}</Text>
           )}
 
           {elapsed !== null ? (
@@ -128,17 +126,35 @@ export default function Today() {
               </Row>
             </View>
           ) : (
-            <Row>
-              <InkButton title={card.kind === 'habit' && card.habit.mode === 'amount' ? 'Log' : 'Done'} solid onPress={() => done(card)} />
-              {card.kind === 'item' && <InkButton title="5 min" onPress={() => { tap(); setTimer({ id: card.id, at: Date.now() }); }} />}
-              <InkButton title="Not now" onPress={() => skip(card)} />
-            </Row>
+            <>
+              <Row>
+                <InkButton title={card.kind === 'habit' && card.habit.mode === 'amount' ? 'Log' : 'Done'} solid onPress={() => done(card)} />
+                <InkButton title="Not now" onPress={() => skip(card)} />
+              </Row>
+              {card.kind === 'item' && (
+                <Row>
+                  <InkButton title="Start 5 min" onPress={() => { tap(); setTimer({ id: card.id, at: Date.now() }); }} />
+                  <InkButton title="Tomorrow" onPress={() => { tap(); moveToTomorrow([card.item]); }} />
+                </Row>
+              )}
+            </>
+          )}
+          {card.kind === 'item' && elapsed === null && (
+            <Pressable accessibilityRole="button" onPress={() => { tap(); setMenu(card.id); }} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
+              <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.mintInk, textDecorationLine: 'underline' }}>Change or delete</Text>
+            </Pressable>
           )}
           {card.kind === 'item' && !card.item.parentId && elapsed === null && (
-            <Pressable accessibilityRole="button" onPress={() => { tap(); splitItem(card.item); }} hitSlop={8} style={{ alignSelf: 'flex-start', paddingVertical: 4 }}>
+            <Pressable accessibilityRole="button" onPress={() => { tap(); splitItem(card.item); }} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
               <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.mintInk, textDecorationLine: 'underline' }}>Too big? Break it into tiny steps</Text>
             </Pressable>
           )}
+        </Card>
+      ) : fresh ? (
+        <Card raised style={{ padding: 22, gap: 14 }}>
+          <Serif size={28}>What's on your mind?</Serif>
+          <Mute style={{ fontSize: 15 }}>Write it all down, one thing per line. Waypoint then shows you one thing to do at a time.</Mute>
+          <PopButton title="Add your first thing" variant="mint" onPress={() => router.push('/capture')} />
         </Card>
       ) : (
         <Card raised style={{ padding: 22, gap: 8, borderColor: C.mint }}>
@@ -147,34 +163,43 @@ export default function Today() {
         </Card>
       )}
 
-      {!calm && then.length > 0 && (
+      {then.length > 0 && (
         <View>
-          <Label style={{ marginBottom: 2 }}>Then, maybe</Label>
-          {then.map(c => (
-            <Row key={c.id} style={{ minHeight: 44, borderBottomWidth: 1, borderColor: C.line }}>
-              <Body style={{ flex: 1, color: '#b5b5b0' }} numberOfLines={1}>{c.kind === 'item' ? c.item.title : c.habit.title}</Body>
-              {c.kind === 'item' && c.item.minutes ? <Mute style={{ fontSize: 12 }}>{c.item.minutes}m</Mute> : null}
-            </Row>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Label>Up next</Label>
+            <TextLink title={calm ? 'Show' : 'Hide'} onPress={toggleCalm} />
+          </Row>
+          {!calm && then.map(c => (
+            <Pressable key={c.id} accessibilityRole="button" onPress={() => (c.kind === 'item' ? router.push({ pathname: '/item/[id]', params: { id: c.id } }) : router.navigate('/habits'))}>
+              <Row style={{ minHeight: 48, borderTopWidth: 1, borderColor: C.line }}>
+                <Body style={{ flex: 1 }} numberOfLines={1}>{c.kind === 'item' ? c.item.title : c.habit.title}</Body>
+                <Mute style={{ fontSize: 13 }}>{c.kind === 'habit' ? 'Habit' : c.item.minutes ? `${c.item.minutes} min` : ''}</Mute>
+              </Row>
+            </Pressable>
           ))}
-          <Mute style={{ fontSize: 12, marginTop: 8, color: C.dim }}>{hidden ? `${hidden} more tucked away. You don't need them right now.` : 'Nothing else waiting.'}</Mute>
         </View>
       )}
-      <PopButton small variant="ghost" title={calm ? "Show what's next" : 'Too much? Show only one'} onPress={toggleCalm} style={{ alignSelf: 'flex-start' }} />
 
       {habits.length > 0 && (
-        <Row style={{ gap: 8 }}>
-          {habits.map(h => {
-            const p = progress(h, idx, today);
-            const on = p.doneToday;
-            return (
-              <Pressable key={h.id} onPress={() => tapHabit(h)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${h.title}, ${p.hits} of ${p.target}`}
-                style={{ flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.mint : C.card, borderWidth: 1, borderColor: on ? C.mint : C.lineHi, paddingHorizontal: 4 }}>
-                <Text numberOfLines={1} style={{ fontFamily: F.heavy, fontSize: 13, color: on ? C.mintInk : C.ink }}>{h.title}</Text>
-                <Text style={{ fontFamily: F.semi, fontSize: 11, color: on ? C.mintInk : C.mute }}>{p.hits}/{p.target}</Text>
-              </Pressable>
-            );
-          })}
-        </Row>
+        <View>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Label>Habits · tap when done</Label>
+            <TextLink title="See all" onPress={() => router.navigate('/habits')} />
+          </Row>
+          <Row style={{ gap: 8 }}>
+            {habits.map(h => {
+              const p = progress(h, idx, today);
+              const on = p.doneToday;
+              return (
+                <Pressable key={h.id} onPress={() => tapHabit(h)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${h.title}, ${p.hits} of ${p.target}`}
+                  style={{ flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.mint : C.card, borderWidth: 1, borderColor: on ? C.mint : C.lineHi, paddingHorizontal: 4 }}>
+                  <Text numberOfLines={1} style={{ fontFamily: F.heavy, fontSize: 13, color: on ? C.mintInk : C.ink }}>{h.title}</Text>
+                  <Text style={{ fontFamily: F.semi, fontSize: 12, color: on ? C.mintInk : C.mute }}>{p.hits}/{p.target}</Text>
+                </Pressable>
+              );
+            })}
+          </Row>
+        </View>
       )}
 
       {inbox > 0 && (
@@ -186,19 +211,22 @@ export default function Today() {
         </Pressable>
       )}
 
-      <Pressable onPress={() => router.push('/wins')} accessibilityRole="button">
-        <Row style={{ borderTopWidth: 1, borderColor: C.line, paddingTop: 12 }}>
-          <Text style={{ color: C.mint, fontFamily: F.heavy, fontSize: 16 }}>✓</Text>
-          <Body style={{ flex: 1, fontFamily: F.bold }}>{doneToday} done today</Body>
-          {doneItems[0] && <Mute numberOfLines={1} style={{ fontSize: 12, maxWidth: 170 }}>{doneItems[0].title}</Mute>}
-        </Row>
-      </Pressable>
+      {doneToday > 0 && (
+        <Pressable onPress={() => router.push('/progress')} accessibilityRole="button">
+          <Row style={{ borderTopWidth: 1, borderColor: C.line, minHeight: 48 }}>
+            <Text style={{ color: C.mint, fontFamily: F.heavy, fontSize: 16 }}>✓</Text>
+            <Body style={{ flex: 1, fontFamily: F.bold }}>{doneToday} done today</Body>
+            <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.mint }}>See progress</Text>
+          </Row>
+        </Pressable>
+      )}
 
       {now.getHours() >= 18 && !day.landedAt && (
-        <PopButton variant="ghost" title="Land the day" onPress={() => setLand(true)} />
+        <PopButton variant="ghost" title="Wrap up the day" onPress={() => setLand(true)} />
       )}
 
       <LandSheet open={land} onClose={() => setLand(false)} today={today} doneToday={doneToday} />
+      <ItemMenu item={s.items.find(i => i.id === menu)} onClose={() => setMenu(null)} />
       <AmountSheet habitId={amountFor} onClose={() => setAmountFor(null)} />
     </ScrollView>
   );
@@ -227,10 +255,10 @@ function SyncDot({ state }: { state: string }) {
 function LandSheet({ open, onClose, today, doneToday }: { open: boolean; onClose: () => void; today: string; doneToday: number }) {
   const [note, setNote] = useState('');
   return (
-    <Sheet open={open} onClose={onClose} title="Land the day">
+    <Sheet open={open} onClose={onClose} title="Wrap up the day">
       <Mute style={{ fontSize: 15 }}>{doneToday ? `${doneToday} things done today.` : 'Even one small thing counts.'} What else did you do?</Mute>
       <Input value={note} onChangeText={setNote} placeholder="Called the bank, went for a walk…" multiline style={{ minHeight: 90, textAlignVertical: 'top' }} />
-      <PopButton title="Land it" variant="mint" onPress={() => { success(); store.setDay(today, { landed: note.trim(), landedAt: Date.now() }); onClose(); }} />
+      <PopButton title="Save" variant="mint" onPress={() => { success(); store.setDay(today, { landed: note.trim(), landedAt: Date.now() }); onClose(); }} />
     </Sheet>
   );
 }

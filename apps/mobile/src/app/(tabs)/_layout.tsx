@@ -9,8 +9,8 @@ import { CONTENT, tap, useWide } from '@/ui';
 const ICONS: Record<string, (c: string) => React.ReactNode> = {
   index: c => <><Circle cx="12" cy="12" r="8" stroke={c} strokeWidth={1.6} fill="none" /><Circle cx="12" cy="12" r="3" fill={c} /></>,
   tasks: c => <Path d="M4 7h3M4 12h3M4 17h3M10 7h10M10 12h10M10 17h10" stroke={c} strokeWidth={1.6} />,
-  wins: c => <Path d="M4 12.5l5 5L20 6" stroke={c} strokeWidth={1.6} fill="none" />,
-  garden: c => <Path d="M12 21v-8M12 13c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z" stroke={c} strokeWidth={1.6} fill="none" />,
+  habits: c => <Path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5" stroke={c} strokeWidth={1.6} fill="none" />,
+  notes: c => <Path d="M6 3h8l4 4v14H6zM9 11h6M9 15h6" stroke={c} strokeWidth={1.6} fill="none" />,
 };
 
 type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -20,8 +20,8 @@ function TabBar(props: BottomTabBarProps) {
   return wide ? <SideBar {...props} /> : <BottomBar {...props} />;
 }
 
-const MAIN = ['index', 'tasks', 'wins', 'garden'];
-const MORE: [string, Href][] = [['Missions', '/missions'], ['Habits', '/orbits'], ['Insights', '/insights'], ['Settings', '/devices']];
+const MAIN = ['index', 'tasks', 'habits', 'notes'];
+const MORE: [string, Href][] = [['Progress', '/progress'], ['Settings', '/devices']];
 // react-native-web adds `hovered` to the pressable state; native platforms never set it
 const hov = (st: object) => !!(st as { hovered?: boolean }).hovered;
 const isMac = Platform.OS === 'web' && typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
@@ -43,9 +43,9 @@ function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarPro
         </Svg>
         <Text style={{ fontFamily: F.heavy, fontSize: 18, color: C.ink }}>Waypoint</Text>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Capture" onPress={() => { tap(); router.push('/capture'); }}
+      <Pressable accessibilityRole="button" accessibilityLabel="Add" onPress={() => { tap(); router.push('/capture'); }}
         style={({ pressed }) => ({ height: 46, backgroundColor: C.mint, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, marginBottom: 18, opacity: pressed ? 0.85 : 1 })}>
-        <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.mintInk }}>+  Capture</Text>
+        <Text style={{ fontFamily: F.heavy, fontSize: 15, color: C.mintInk }}>+  Add</Text>
         {Platform.OS === 'web' && <Text style={{ fontFamily: F.bold, fontSize: 11, color: C.mintInk }}>{isMac ? '⌘K' : 'Ctrl K'}</Text>}
       </Pressable>
       {MAIN.map((name, i) => {
@@ -65,7 +65,7 @@ function SideBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarPro
       <View style={{ height: 1, backgroundColor: C.line, marginVertical: 16 }} />
       {MORE.map(([label, href]) => (
         <Pressable key={label} accessibilityRole="link" onPress={() => { tap(); router.push(href); }}
-          style={st => ({ height: 38, justifyContent: 'center', paddingHorizontal: 10, backgroundColor: hov(st) ? C.card : 'transparent' })}>
+          style={st => ({ height: 44, justifyContent: 'center', paddingHorizontal: 10, backgroundColor: hov(st) ? C.card : 'transparent' })}>
           <Text style={{ fontFamily: F.semi, fontSize: 14, color: C.mute }}>{label}</Text>
         </Pressable>
       ))}
@@ -95,25 +95,25 @@ function BottomBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarP
         style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, height: 56 }}
       >
         <Svg width={22} height={22} viewBox="0 0 24 24">{ICONS[r.name]?.(color)}</Svg>
-        <Text style={{ fontFamily: F.bold, fontSize: 11, color }}>{label}</Text>
+        <Text style={{ fontFamily: F.bold, fontSize: 12, color }}>{label}</Text>
       </Pressable>
     );
   });
-  // two tabs either side, capture exactly in the middle
+  // two tabs either side, add exactly in the middle
   items.splice(
     2,
     0,
     <View key="fab" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: 56 }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Capture"
+        accessibilityLabel="Add"
         onPress={() => { tap(); router.push('/capture'); }}
-        style={({ pressed }) => ({ width: 56, height: 56, marginTop: -26, transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }] })}
+        style={({ pressed }) => ({ width: 48, height: 48, transform: [{ translateX: pressed ? 3 : 0 }, { translateY: pressed ? 3 : 0 }] })}
       >
         {({ pressed }) => (
           <>
-            {!pressed && <View style={{ position: 'absolute', left: 4, top: 4, width: 56, height: 56, backgroundColor: C.mintShadow }} />}
-            <View style={{ width: 56, height: 56, backgroundColor: C.mint, alignItems: 'center', justifyContent: 'center' }}>
+            {!pressed && <View style={{ position: 'absolute', left: 3, top: 3, width: 48, height: 48, backgroundColor: C.mintShadow }} />}
+            <View style={{ width: 48, height: 48, backgroundColor: C.mint, alignItems: 'center', justifyContent: 'center' }}>
               <Svg width={22} height={22} viewBox="0 0 22 22"><Path d="M11 3v16M3 11h16" stroke={C.mintInk} strokeWidth={2.6} /></Svg>
             </View>
           </>
@@ -131,10 +131,10 @@ function BottomBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarP
 export default function TabsLayout() {
   const { wide, width } = useWide();
 
-  // keyboard on laptops: Ctrl/Cmd+K captures, 1–4 switch screens
+  // keyboard on laptops: Ctrl/Cmd+K adds, 1–4 switch screens
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    const paths: Href[] = ['/', '/tasks', '/wins', '/garden'];
+    const paths: Href[] = ['/', '/tasks', '/habits', '/notes'];
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement | null)?.closest?.('input, textarea, [contenteditable]');
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); router.push('/capture'); }
@@ -150,11 +150,8 @@ export default function TabsLayout() {
     <Tabs tabBar={p => <TabBar {...p} />} screenOptions={{ headerShown: false, tabBarPosition: wide ? 'left' : 'bottom', sceneStyle: { backgroundColor: C.bg, paddingHorizontal: sidePad } }}>
       <Tabs.Screen name="index" options={{ title: 'Today' }} />
       <Tabs.Screen name="tasks" options={{ title: 'Tasks' }} />
-      <Tabs.Screen name="wins" options={{ title: 'Wins' }} />
-      <Tabs.Screen name="garden" options={{ title: 'Library' }} />
-      {/* reached from Tasks and Wins, not the tab bar */}
-      <Tabs.Screen name="missions" options={{ title: 'Missions', href: null }} />
-      <Tabs.Screen name="orbits" options={{ title: 'Habits', href: null }} />
+      <Tabs.Screen name="habits" options={{ title: 'Habits' }} />
+      <Tabs.Screen name="notes" options={{ title: 'Notes' }} />
     </Tabs>
   );
 }

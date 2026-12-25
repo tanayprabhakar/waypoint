@@ -3,13 +3,14 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { indexLogs, progress, type Habit, type HabitMode, type Period } from '@orbit/core';
 import { store, useOrbit, useToday } from '@/lib/store';
-import { logHabit } from '@/lib/actions';
-import { Body, Empty, Heading, Input, Label, Mute, PopButton, Ring, Row, Seg, Serif, success } from '@/ui';
+import { changeKind, logHabit, removeWithUndo } from '@/lib/actions';
+import { Body, Empty, Input, Label, Mute, PopButton, Ring, Row, Seg, Serif, TextLink, success } from '@/ui';
 import { Sheet } from '@/ui/Sheet';
 import { C, F, S } from '@/theme';
+import { KindPicker } from '@/ui/ItemMenu';
 import { AmountSheet } from '@/ui/AmountSheet';
 
-export default function Orbits() {
+export default function Habits() {
   const s = useOrbit();
   const today = useToday();
   const insets = useSafeAreaInsets();
@@ -26,10 +27,10 @@ export default function Orbits() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 18 }}>
-      <Heading a="Habits." b="Things that come around." />
-      <Mute style={{ fontSize: 15 }}>Tap a ring to log it. Hold to edit. Missed ones turn amber, never red.</Mute>
+      <Serif size={38}>Habits</Serif>
+      {habits.length > 0 && <Mute style={{ fontSize: 15 }}>Tap one when you've done it. Tap again to undo.</Mute>}
       {habits.length === 0 ? (
-        <Empty title="No orbits yet" body="Add a routine like gym 3 times a week or read 20 minutes a day." />
+        <Empty title="No habits yet" body="Add something you want to do regularly, like gym 3 times a week or read 20 minutes a day." />
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 }}>
           {habits.map(h => {
@@ -40,9 +41,8 @@ export default function Orbits() {
               <View key={h.id} style={{ width: '50%', padding: 6 }}>
                 <Pressable
                   onPress={() => press(h)}
-                  onLongPress={() => setEdit(h)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${h.title}, ${p.hits} of ${p.target}. Tap to log, hold to edit.`}
+                  accessibilityLabel={`${h.title}, ${p.hits} of ${p.target}. Tap to log.`}
                   style={{ backgroundColor: p.doneToday && h.mode !== 'avoid' ? '#13201a' : C.card, borderWidth: 1, borderColor: C.line, padding: 16, alignItems: 'center', gap: 10 }}
                 >
                   <Ring ratio={ratio} color={color} size={78} stroke={5}>
@@ -53,12 +53,13 @@ export default function Orbits() {
                     {p.missTwiceRisk ? "Don't miss twice" : h.mode === 'avoid' ? (p.doneToday ? 'Clean today · tap if slipped' : 'Slipped today') : `${h.target}× per ${h.period}${p.doneToday ? ' · logged' : ''}`}
                   </Mute>
                 </Pressable>
+                <View style={{ alignItems: 'center' }}><TextLink title="Edit or delete" onPress={() => setEdit(h)} /></View>
               </View>
             );
           })}
         </View>
       )}
-      <PopButton title="Add an orbit" variant="ink" onPress={() => setEdit('new')} />
+      <PopButton title="Add a habit" variant="ink" onPress={() => setEdit('new')} />
       <HabitSheet habit={edit} onClose={() => setEdit(null)} />
       <AmountSheet habitId={amountFor} onClose={() => setAmountFor(null)} />
     </ScrollView>
@@ -97,10 +98,16 @@ function HabitForm({ h, initial, onClose }: { h: Habit | null; initial?: Partial
   };
 
   return (
-    <Sheet open onClose={onClose} title={h ? 'Edit orbit' : 'New orbit'}>
+    <Sheet open onClose={onClose} title={h ? 'Edit habit' : 'New habit'}>
+      {h && (
+        <View style={{ gap: 8 }}>
+          <Label>This is a</Label>
+          <KindPicker kind="routine" onPick={k => { onClose(); changeKind(h, k); }} />
+        </View>
+      )}
       <Input label="What" value={title} onChangeText={setTitle} placeholder="Gym, read, no phone after 11pm" autoFocus={!h} />
       <Label>Type</Label>
-      <Seg<HabitMode> value={mode} options={[['check', 'Done / not'], ['amount', 'Amount'], ['avoid', 'Avoid']]} onChange={setMode} />
+      <Seg<HabitMode> value={mode} options={[['check', 'Do it'], ['amount', 'Track amount'], ['avoid', 'Avoid it']]} onChange={setMode} />
       {mode === 'avoid' ? (
         <Mute>Counts every day you don't log a slip.</Mute>
       ) : (
@@ -117,15 +124,15 @@ function HabitForm({ h, initial, onClose }: { h: Habit | null; initial?: Partial
       )}
       {mode === 'amount' && (
         <Row>
-          <View style={{ flex: 1 }}><Input label="One hit is" value={amount} onChangeText={setAmount} keyboardType="numeric" /></View>
+          <View style={{ flex: 1 }}><Input label="Counts at" value={amount} onChangeText={setAmount} keyboardType="numeric" /></View>
           <View style={{ flex: 1 }}><Input label="Unit" value={unit} onChangeText={setUnit} placeholder="min, pages" /></View>
         </Row>
       )}
-      <PopButton title={h ? 'Save' : 'Add orbit'} variant="mint" onPress={save} disabled={!title.trim()} />
+      <PopButton title={h ? 'Save' : 'Add habit'} variant="mint" onPress={save} disabled={!title.trim()} />
       {h && (
         <Row>
           <PopButton title="Archive" variant="ghost" style={{ flex: 1 }} onPress={() => { store.update<Habit>(h.id, { archived: true }); onClose(); }} />
-          <PopButton title="Delete" variant="ghost" style={{ flex: 1 }} onPress={() => { store.remove(h.id); onClose(); }} />
+          <PopButton title="Delete" variant="ghost" style={{ flex: 1 }} onPress={() => { onClose(); removeWithUndo(h); }} />
         </Row>
       )}
     </Sheet>

@@ -2,7 +2,7 @@ export const C = {
   bg: '#0b0b0b',
   ink: '#f5f5f0',
   mute: '#8c8c88',
-  dim: '#5f5f5b',
+  dim: '#82827e',
   surface: '#151515',
   card: '#121212',
   raised: '#1c1c1c',

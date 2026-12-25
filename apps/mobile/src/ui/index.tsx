@@ -85,7 +85,7 @@ export function PopButton({
       <View style={[StyleSheet.absoluteFill, { left: off, top: off, backgroundColor: shadow }]} />
       <Animated.View
         style={[
-          { borderWidth: 1, paddingVertical: small ? 8 : 13, paddingHorizontal: small ? 12 : 16, minHeight: small ? 36 : 46, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
+          { borderWidth: 1, paddingVertical: small ? 8 : 13, paddingHorizontal: small ? 12 : 16, minHeight: small ? 44 : 48, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 },
           face,
           { transform: [{ translateX: tr }, { translateY: tr }] },
         ]}
@@ -158,7 +158,7 @@ export function Seg<T extends string>({ value, options, onChange }: { value: T; 
           accessibilityRole="button"
           accessibilityState={{ selected: v === value }}
           onPress={() => { tap(); onChange(v); }}
-          style={{ flex: 1, paddingVertical: 10, alignItems: 'center', backgroundColor: v === value ? C.ink : 'transparent' }}
+          style={{ flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', backgroundColor: v === value ? C.ink : 'transparent' }}
         >
           <Text style={{ fontFamily: F.bold, fontSize: 13, color: v === value ? C.bg : C.mute }}>{l}</Text>
         </Pressable>
@@ -197,5 +197,24 @@ export function Empty({ title, body, action }: { title: string; body: string; ac
       <Mute style={{ fontSize: 15 }}>{body}</Mute>
       {action}
     </View>
+  );
+}
+
+/** Small choice button, used for filters and capture types. */
+export function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }}
+      style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: on ? C.mint : 'transparent', borderWidth: 1, borderColor: on ? C.mint : C.lineHi }}>
+      <Text style={{ fontFamily: F.bold, fontSize: 13, color: on ? C.mintInk : C.ink }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Text link with a full-size touch area. */
+export function TextLink({ title, onPress }: { title: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={() => { tap(); onPress(); }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
+      <Text style={{ fontFamily: F.bold, fontSize: 13, color: C.mint }}>{title}</Text>
+    </Pressable>
   );
 }

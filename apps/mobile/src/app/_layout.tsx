@@ -9,6 +9,7 @@ import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700
 import { loadStore } from '@/lib/store';
 import { useWidgetRefresh } from '@/widget/refresh';
 import { CONTENT, useWide } from '@/ui';
+import { UndoBar } from '@/ui/UndoBar';
 import { C, F } from '@/theme';
 
 export default function RootLayout() {
@@ -48,12 +49,13 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }} />
         <Stack.Screen name="capture" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="sweep" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-        <Stack.Screen name="devices" options={{ title: 'Linked devices' }} />
-        <Stack.Screen name="mission/[id]" options={{ title: '' }} />
-        <Stack.Screen name="item/[id]" options={{ title: '' }} />
-        <Stack.Screen name="brain" options={{ title: '' }} />
-        <Stack.Screen name="insights" options={{ title: '' }} />
+        <Stack.Screen name="devices" options={{ title: 'Settings' }} />
+        <Stack.Screen name="mission/[id]" options={{ title: 'Goal' }} />
+        <Stack.Screen name="item/[id]" options={{ title: 'Details' }} />
+        <Stack.Screen name="progress" options={{ title: 'Progress' }} />
+        <Stack.Screen name="insights" options={{ title: 'Score and patterns' }} />
       </Stack>
+      <UndoBar />
     </GestureHandlerRootView>
   );
 }

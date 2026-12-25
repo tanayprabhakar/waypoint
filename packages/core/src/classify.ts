@@ -125,6 +125,20 @@ export function parseCapture(raw: string, model?: Model, now = new Date()): Pars
   return { title, guess: best[0], confidence, due, minutes, energy, repeat };
 }
 
+/** Split a brain dump into things to save: one per line, except a note, which keeps its extra lines as the body. */
+export function captureLines(text: string, kind?: Guess, model?: Model): { kind: Guess; text: string; notes?: string }[] {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  if (kind === 'note' && lines.length) return [{ kind, text: lines[0], notes: lines.slice(1).join('\n') || undefined }];
+  return lines.map(l => ({ kind: kind ?? parseCapture(l, model).guess, text: l }));
+}
+
+/** Turn "gym 3x a week" into a habit; once a day when no rhythm is given. */
+export function habitFrom(text: string): Pick<Habit, 'title' | 'mode' | 'target' | 'period'> {
+  const { title } = parseCapture(text);
+  const bare = title.replace(/\b(every ?day|daily|every (morning|night|evening|week|month)|weekly|monthly|\d+\s*(x|times)\s*(a|per)\s*(day|week|month))\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+  return { title: bare || title, mode: 'check', ...(parseRepeat(text) ?? { target: 1, period: 'day' }) };
+}
+
 /** Rule-based "break it down": a few concrete first steps from the task's verb. */
 export function breakDown(title: string): string[] {
   const t = title.toLowerCase();

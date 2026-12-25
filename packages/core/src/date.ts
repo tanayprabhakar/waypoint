@@ -38,3 +38,12 @@ export function range(from: string, to: string): string[] {
   for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);
   return out;
 }
+
+/** A date the way people say it: Today, Tomorrow, Friday, or 3 Jan. */
+export function dayLabel(d: string, today: string): string {
+  const n = daysBetween(today, d);
+  if (n === 0) return 'Today';
+  if (n === 1) return 'Tomorrow';
+  if (n === -1) return 'Yesterday';
+  return parseYmd(d).toLocaleDateString(undefined, n > 1 && n < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'short' });
+}

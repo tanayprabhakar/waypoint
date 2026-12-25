@@ -32,17 +32,19 @@ Most to-do apps are built for people whose brains already work like a to-do app.
 | Overwhelmed by the list | Shows **one** task, the "Just this" card. The rest are tucked away until you want them. |
 | Stuck at the start | Gives every task a **tiny start**, like "open the doc and write one sentence", plus a 5-minute timer. |
 | Lost in time | Shows a **time-left bar**: how much of your day is left before bed. |
-| Low on energy | Lets you tap **Low / Okay / Wired**, and suggests the easy, short things first on low days. |
-| Guilty about yesterday | Calls it **"rolled over, no big deal"**. Nothing resets, and the rule is simply *don't miss two days in a row*. |
-| Like you did nothing | Keeps a **Wins** list: everything you finished this week, because it's more than it feels like. |
-| A thought is about to escape | Has a **+** button and a home-screen widget to capture anything in two seconds. You can sort it later. |
+| Low on energy | Lets you tap **Low / Okay / High**, and suggests the easy, short things first on low days. |
+| Guilty about yesterday | **Rolls unfinished tasks into today** by itself, or moves them to tomorrow in one tap. Nothing resets, and the rule is simply *don't miss two days in a row*. |
+| Like you did nothing | Keeps a **Progress** page: everything you finished this week, because it's more than it feels like. |
+| A thought is about to escape | Has a **+** button and a home-screen widget to save anything in two seconds. It suggests the right place, and you confirm with one tap. |
 
 ## What's inside
 
 - **Today**: the one task to do, its tiny start, the time-left bar, energy buttons and one-tap habits.
-- **Tasks**: Today, Soon, Someday and To sort, with "5 min or less" and "Low energy" filters. Bigger goals (missions) show only their next step.
-- **Wins**: what you got done this week, the days you showed up, habit progress, and one gentle pattern it noticed about you.
-- **Library**: ideas and notes. `#tags`, `[[links between notes]]`, link previews, and one old note resurfaced each day.
+- **Tasks**: Today, Upcoming, Someday and Goals. Bigger goals show only their next step. Tap a task to move it to another day.
+- **Made a mistake?** Tap **⋯** on anything to turn it into a task, habit, note or idea, or delete it. **Undo** appears after every change.
+- **Habits**: tap when you've done one, tap again to undo.
+- **Notes**: notes and ideas in one searchable list. `#tags`, `[[links between notes]]`, link previews, and one old note resurfaced each day.
+- **Progress** (top of Today): what you got done this week, the days you showed up, and one gentle pattern it noticed about you.
 - **Home-screen widget**: your one task with **Done** and **Not now**, right on your home screen.
 - **Desktop app (optional)**: the same planner on your computer, with keyboard shortcuts. Link it to your phone by scanning a QR code.
 
@@ -87,8 +89,8 @@ With a free Apple account, the app stops opening after **7 days**. Run the scrip
 
 ## Your first five minutes
 
-1. Tap **+** and dump everything on your mind, one line each. Dates and times are understood: "call mom tomorrow 10 min".
-2. Go to **Tasks → To sort** and sort each one: task, idea, habit, note, or delete. Waypoint learns how you sort.
+1. Tap **+** and write down everything on your mind, one line each. Dates and times are understood: "call mom tomorrow 10 min".
+2. Check **Save as** (task, habit, note or idea), change it if it guessed wrong, and save.
 3. Open **Today**. Do the one card, or tap **Not now**. That's the whole app.
 
 ## Use it on your computer too (optional)
@@ -101,7 +103,7 @@ npm run build -w web
 npm run server        # prints http://<your-computer's-ip>:8787
 ```
 
-Open that address on the computer, then on your phone tap the **gear** on Today → **Scan QR to link a computer**.
+Open that address on the computer, then on your phone tap **Settings** on Today → **Scan QR to link a computer**.
 
 Desktop shortcuts: **Ctrl/Cmd + K** capture · **1–8** switch view · **← → ↑ ↓ N** sort the inbox.
 

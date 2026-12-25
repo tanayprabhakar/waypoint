@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCapture, parseRepeat, trainModel } from './classify.ts';
-import { addDays, weekStart, ymd } from './date.ts';
+import { captureLines, habitFrom, parseCapture, parseRepeat, trainModel } from './classify.ts';
+import { addDays, dayLabel, weekStart, ymd } from './date.ts';
 import { progress, indexLogs, scorer, bounceBack } from './score.ts';
 import { rankNow, taskBuckets } from './now.ts';
 import { createStore, type KV } from './store.ts';
@@ -29,6 +29,27 @@ test('capture parsing strips dates and guesses kind', () => {
   assert.equal(parseCapture('what if the app had a focus room', undefined, now).guess, 'idea');
   assert.equal(parseCapture('stretch every morning', undefined, now).guess, 'routine');
   assert.equal(parseCapture('write blog post 45 min', undefined, now).minutes, 45);
+});
+
+test('a brain dump saves one thing per line, a note stays whole', () => {
+  assert.deepEqual(captureLines('buy milk\n\n gym 3x a week \nwhat if we moved'), [
+    { kind: 'task', text: 'buy milk' }, { kind: 'routine', text: 'gym 3x a week' }, { kind: 'idea', text: 'what if we moved' },
+  ]);
+  assert.deepEqual(captureLines('Wifi\nname: home\npass: x', 'note'), [{ kind: 'note', text: 'Wifi', notes: 'name: home\npass: x' }]);
+  assert.deepEqual(captureLines(' \n ', 'note'), []);
+});
+
+test('habit from text', () => {
+  assert.deepEqual(habitFrom('gym 3x a week'), { title: 'Gym', mode: 'check', target: 3, period: 'week' });
+  assert.deepEqual(habitFrom('floss'), { title: 'Floss', mode: 'check', target: 1, period: 'day' });
+});
+
+test('dates read like people say them', () => {
+  const today = '2026-12-13'; // Sunday
+  assert.equal(dayLabel(today, today), 'Today');
+  assert.equal(dayLabel('2026-12-14', today), 'Tomorrow');
+  assert.equal(dayLabel('2026-12-12', today), 'Yesterday');
+  assert.notEqual(dayLabel('2026-12-20', today), dayLabel(today, today));
 });
 
 test('learned model follows past sorting', () => {
@@ -104,19 +125,26 @@ test('second brain helpers', async () => {
   assert.equal(related(b, [a, b])[0].id, 'a');
 });
 
-test('task buckets: rolled over, today, soon, someday', () => {
+test('task buckets: unfinished rolls into today, soon, someday', () => {
   const t = (id: string, extra: Partial<Item> = {}): Item => ({ id, type: 'item', kind: 'task', title: id, createdAt: 1, updatedAt: 1, ...extra });
   const b = taskBuckets([
     t('old', { due: '2026-12-10' }), t('now', { due: '2026-12-13' }), t('anytime'), t('later', { due: '2026-12-20' }),
     t('park', { someday: true, due: '2026-12-01' }), t('done', { doneAt: 5 }), t('step', { missionId: 'm' }), t('idea', { kind: 'idea' }),
   ], '2026-12-13');
-  assert.deepEqual(b.rolled.map(i => i.id), ['old']);
-  assert.deepEqual(b.today.map(i => i.id), ['now', 'anytime']);
+  assert.deepEqual(b.today.map(i => i.id), ['old', 'now', 'anytime']);
   assert.deepEqual(b.soon.map(i => i.id), ['later']);
   assert.deepEqual(b.someday.map(i => i.id), ['park']);
   // someday tasks never surface as the Now card
   const cards = rankNow({ items: [t('park', { someday: true })], habits: [], logs: [], missions: [], days: [] }, '2026-12-13', 'med');
   assert.equal(cards.length, 0);
+});
+
+test('a task moved to tomorrow leaves today and comes back tomorrow', () => {
+  const task: Item = { id: 't', type: 'item', kind: 'task', title: 't', due: '2026-12-14', createdAt: 1, updatedAt: 1 };
+  const data = { items: [task], habits: [], logs: [], missions: [], days: [] };
+  assert.equal(rankNow(data, '2026-12-13', 'med').length, 0);
+  assert.equal(rankNow(data, '2026-12-14', 'med').length, 1);
+  assert.equal(rankNow(data, '2026-12-15', 'med').length, 1);
 });
 
 test('steps of a deleted task stop surfacing', () => {

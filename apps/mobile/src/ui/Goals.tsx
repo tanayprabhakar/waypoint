@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nextSteps, type Item, type Mission } from '@orbit/core';
 import { store, useOrbit } from '@/lib/store';
-import { Bar, Body, Card, Empty, Heading, Input, Label, Mute, PopButton, Row, Serif, success } from '@/ui';
+import { Bar, Body, Card, Empty, Input, Label, Mute, PopButton, Row, Serif, success } from '@/ui';
 import { Sheet } from '@/ui/Sheet';
-import { C, F, S } from '@/theme';
+import { C, F } from '@/theme';
 
 function missionStats(m: Mission, items: Item[]) {
   const steps = items.filter(i => i.missionId === m.id && !i.parentId && i.kind === 'task');
@@ -16,17 +15,16 @@ function missionStats(m: Mission, items: Item[]) {
   return { total: steps.length, done, thisWeek };
 }
 
-export default function Missions() {
+/** Every goal with its one next step, shown inside Tasks. */
+export function Goals() {
   const s = useOrbit();
-  const insets = useSafeAreaInsets();
   const [adding, setAdding] = useState(false);
   const missions = s.missions.filter(m => !m.archived).sort((a, b) => a.createdAt - b.createdAt);
   const next = nextSteps(s.items, s.missions);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 16 }}>
-      <Heading a="Missions." b="One next step each." />
-      {missions.length === 0 && <Empty title="No missions yet" body="A mission is a goal broken into small steps. Only the next step is ever in your face." />}
+    <View style={{ gap: 16 }}>
+      {missions.length === 0 && <Empty title="No goals yet" body="A goal is something bigger, broken into small steps. You only ever see the next step." />}
       {missions.map(m => {
         const st = missionStats(m, s.items);
         const n = next.get(m.id);
@@ -51,9 +49,9 @@ export default function Missions() {
           </Pressable>
         );
       })}
-      <PopButton title="New mission" onPress={() => setAdding(true)} />
+      <PopButton title="New goal" onPress={() => setAdding(true)} />
       <NewMission open={adding} onClose={() => setAdding(false)} />
-    </ScrollView>
+    </View>
   );
 }
 
@@ -70,11 +68,11 @@ function NewMission({ open, onClose }: { open: boolean; onClose: () => void }) {
     onClose();
   };
   return (
-    <Sheet open={open} onClose={onClose} title="New mission">
+    <Sheet open={open} onClose={onClose} title="New goal">
       <Input label="Goal" value={title} onChangeText={setTitle} placeholder="Launch side project" autoFocus />
       <Input label="Why it matters" value={why} onChangeText={setWhy} placeholder="Optional, but it helps on hard days" />
       <Input label="First tiny step" value={first} onChangeText={setFirst} placeholder="Write the problem in one paragraph" />
-      <PopButton title="Create mission" variant="mint" onPress={save} disabled={!title.trim()} />
+      <PopButton title="Create goal" variant="mint" onPress={save} disabled={!title.trim()} />
     </Sheet>
   );
 }

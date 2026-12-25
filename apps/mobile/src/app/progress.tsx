@@ -1,18 +1,16 @@
 import { useMemo } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { addDays, findPatterns, indexLogs, progress, weekStart, ymd } from '@orbit/core';
-import { useOrbit, useToday } from '@/lib/store';
-import { Body, Label, Mute, PopButton, Row, Serif } from '@/ui';
+import { addDays, findPatterns, indexLogs, progress, weekStart, ymd, type Item } from '@orbit/core';
+import { store, useOrbit, useToday } from '@/lib/store';
+import { Body, Label, Mute, PopButton, Row, Serif, TextLink } from '@/ui';
 import { C, F, S } from '@/theme';
 
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-export default function Wins() {
+export default function Progress() {
   const s = useOrbit();
   const today = useToday();
-  const insets = useSafeAreaInsets();
   const start = weekStart(today);
   const week = Array.from({ length: 7 }, (_, i) => addDays(start, i));
 
@@ -28,7 +26,7 @@ export default function Wins() {
   const tip = useMemo(() => findPatterns(s, today)[0], [s, today]);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 22 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: 8, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 22 }}>
       <View style={{ gap: 6 }}>
         <Label>This week</Label>
         <Serif size={38}>
@@ -53,14 +51,8 @@ export default function Wins() {
         <Mute style={{ fontSize: 12 }}>Missed a day? Just don't miss two. Nothing resets.</Mute>
       </View>
 
-      <View style={{ gap: 10 }}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Label>Habits</Label>
-          <Pressable onPress={() => router.push('/orbits')} accessibilityRole="button" hitSlop={10}>
-            <Text style={{ fontFamily: F.bold, fontSize: 12, color: C.mint }}>{habits.length ? 'Edit habits' : 'Add a habit'}</Text>
-          </Pressable>
-        </Row>
-        {habits.length === 0 && <Mute style={{ fontSize: 13 }}>No habits yet.</Mute>}
+      {habits.length > 0 && <View style={{ gap: 10 }}>
+        <Label>Habits</Label>
         {habits.map(h => {
           const p = progress(h, idx, today);
           const cells = Math.min(p.target, 10);
@@ -76,16 +68,17 @@ export default function Wins() {
             </Row>
           );
         })}
-      </View>
+      </View>}
 
       <View>
-        <Label style={{ marginBottom: 4 }}>Recent wins</Label>
+        <Label style={{ marginBottom: 4 }}>Recently done</Label>
         {doneItems.length === 0 && <Mute style={{ fontSize: 13 }}>Finished things show up here.</Mute>}
         {doneItems.slice(0, 8).map(i => (
-          <Row key={i.id} style={{ minHeight: 38, borderBottomWidth: 1, borderColor: C.line }}>
+          <Row key={i.id} style={{ minHeight: 48, borderBottomWidth: 1, borderColor: C.line }}>
             <Text style={{ color: C.mint, fontFamily: F.heavy }}>✓</Text>
             <Body numberOfLines={1} style={{ flex: 1, fontSize: 14 }}>{i.title}</Body>
             <Mute style={{ fontSize: 11 }}>{ymd(new Date(i.doneAt!)) === today ? 'Today' : new Date(i.doneAt!).toLocaleDateString(undefined, { weekday: 'short' })}</Mute>
+            <TextLink title="Undo" onPress={() => store.update<Item>(i.id, { doneAt: undefined })} />
           </Row>
         ))}
       </View>
@@ -97,7 +90,7 @@ export default function Wins() {
           <Mute style={{ fontSize: 13 }}>{tip.body}</Mute>
         </View>
       )}
-      <PopButton small variant="ghost" title="More patterns" onPress={() => router.push('/insights')} style={{ alignSelf: 'flex-start' }} />
+      <PopButton small variant="ghost" title="Score and patterns" onPress={() => router.push('/insights')} style={{ alignSelf: 'flex-start' }} />
     </ScrollView>
   );
 }

@@ -20,13 +20,12 @@ export function nextSteps(items: Item[], missions: Mission[]) {
   return out;
 }
 
-/** Loose tasks (not mission steps or sub-steps) grouped for the Tasks screen. */
+/** Loose tasks (not mission steps or sub-steps) grouped for the Tasks screen. Unfinished ones roll over into today by themselves. */
 export function taskBuckets(items: Item[], today: string) {
   const open = items.filter(i => i.kind === 'task' && !i.deleted && !i.doneAt && !i.parentId && !i.missionId);
   const live = open.filter(i => !i.someday);
   return {
-    rolled: live.filter(i => i.due && i.due < today),
-    today: live.filter(i => !i.due || i.due === today),
+    today: live.filter(i => !i.due || i.due <= today).sort((a, b) => (a.due ?? '9').localeCompare(b.due ?? '9')),
     soon: live.filter(i => i.due && i.due > today).sort((a, b) => a.due!.localeCompare(b.due!)),
     someday: open.filter(i => i.someday),
   };
@@ -47,6 +46,7 @@ export function rankNow(data: Data, today: string, energy: Energy, wins: string[
   for (const i of data.items) {
     if (i.deleted || i.doneAt || i.kind !== 'task') continue;
     if (i.someday || (i.snoozedUntil && i.snoozedUntil > now)) continue;
+    if (i.due && i.due > today) continue; // its day hasn't come yet
     if (parentsWithOpenKids.has(i.id)) continue; // show its sub-steps instead
     if (i.parentId && !openIds.has(i.parentId)) continue; // parent deleted or done: its steps go too
     if (i.missionId && !nextIds.has(i.id) && !i.parentId) continue; // one step per mission
@@ -55,8 +55,7 @@ export function rankNow(data: Data, today: string, energy: Energy, wins: string[
     if (wins.includes(i.id)) { score += 60; why.push("Today's win"); }
     if (i.due) {
       if (i.due < today) { score += 40; why.push('Overdue'); }
-      else if (i.due === today) { score += 35; why.push('Due today'); }
-      else score += Math.max(0, 15 - (Date.parse(i.due) - Date.parse(today)) / 86400000);
+      else { score += 35; why.push('Due today'); }
     }
     if (i.parentId) { score += 20; why.push('Next tiny step'); }
     if (i.missionId) { score += 12; why.push(`Next step · ${missions.get(i.missionId)?.title ?? 'Mission'}`); }
@@ -75,7 +74,7 @@ export function rankNow(data: Data, today: string, energy: Energy, wins: string[
     const p = progress(h, idx, today);
     if (p.status === 'done' || p.doneToday) continue;
     let score = 25;
-    let reason = `${p.hits} of ${p.target} this ${h.period}`;
+    let reason = `${p.hits} of ${p.target} ${h.period === 'day' ? 'today' : `this ${h.period}`}`;
     if (p.missTwiceRisk) { score += 30; reason = "Don't miss twice"; }
     if (p.status === 'behind') { score += 20; reason = `${p.target - p.hits} to go, ${p.daysLeft} day${p.daysLeft === 1 ? '' : 's'} left`; }
     if (energy === 'low') score += 5;

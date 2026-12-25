@@ -32,10 +32,10 @@ export default function Insights() {
   if (empty)
     return (
       <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: 16, paddingHorizontal: S.gutter }}>
-        <Heading a="Insights." b="How on track were you?" />
+        <Heading a="How on track were you?" />
         <Empty
           title="Nothing to measure yet"
-          body="Your score builds from orbits, mission steps and daily wins. Try the app with eight weeks of sample history to see how it looks. Sample data stays on this phone and can be removed in one tap."
+          body="Your score builds from habits, goal steps and finished tasks. Try the app with eight weeks of sample history to see how it looks. Sample data stays on this phone and can be removed in one tap."
           action={<PopButton title="Load sample data" variant="mint" onPress={() => { success(); loadSample(store); }} style={{ marginTop: 8 }} />}
         />
       </View>
@@ -45,14 +45,14 @@ export default function Insights() {
   const delta = now.total !== null && prev.total !== null ? now.total - prev.total : null;
   const parts: [string, number | null][] = [
     ['Habits hit vs target', now.parts.habits],
-    ['Mission steps', now.parts.steps],
+    ['Goal steps', now.parts.steps],
     ['Daily wins', now.parts.wins],
-    ['Inbox kept clean', now.parts.inbox],
+    ['Things sorted', now.parts.inbox],
   ];
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ paddingTop: 16, paddingHorizontal: S.gutter, paddingBottom: 40, gap: 20 }}>
-      <Heading a="Insights." b="How on track were you?" />
+      <Heading a="How on track were you?" />
       {store.hasSample() && <PopButton small variant="ghost" title="Remove sample data" onPress={() => store.removeSample()} style={{ alignSelf: 'flex-start' }} />}
 
       <Card raised style={{ gap: 14, padding: 22 }}>

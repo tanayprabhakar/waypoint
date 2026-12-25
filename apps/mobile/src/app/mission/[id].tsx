@@ -3,8 +3,8 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { type Item, type Mission } from '@orbit/core';
 import { store, useOrbit } from '@/lib/store';
-import { completeItem, splitItem } from '@/lib/actions';
-import { Bar, Body, Card, Input, Label, Mute, PopButton, Row, Serif, success, tap } from '@/ui';
+import { completeItem, finishItem, removeWithUndo, splitItem } from '@/lib/actions';
+import { Bar, Body, Card, Input, Label, Mute, PopButton, Row, Serif, TextLink, success, tap } from '@/ui';
 import { C, F, S } from '@/theme';
 
 export default function MissionDetail() {
@@ -18,7 +18,7 @@ export default function MissionDetail() {
   const [title, setTitle] = useState(m?.title ?? '');
   const [why, setWhy] = useState(m?.why ?? '');
 
-  if (!m) return <View style={{ flex: 1, backgroundColor: C.bg, padding: S.gutter }}><Mute>This mission was removed.</Mute></View>;
+  if (!m) return <View style={{ flex: 1, backgroundColor: C.bg, padding: S.gutter }}><Mute>This goal was removed.</Mute></View>;
 
   const steps = s.items
     .filter(i => i.missionId === m.id && !i.parentId && i.kind === 'task')
@@ -54,16 +54,18 @@ export default function MissionDetail() {
           <Row>
             <PopButton title="Save" variant="mint" style={{ flex: 1 }} onPress={() => { store.update<Mission>(m.id, { title: title.trim() || m.title, why: why.trim() || undefined }); setEditing(false); }} />
             <PopButton title="Archive" variant="ghost" style={{ flex: 1 }} onPress={() => { store.update<Mission>(m.id, { archived: true }); router.back(); }} />
+            <PopButton title="Delete" variant="ghost" style={{ flex: 1 }} onPress={() => { removeWithUndo(m); router.back(); }} />
           </Row>
         </View>
       ) : (
-        <Pressable onLongPress={() => setEditing(true)} accessibilityHint="Hold to edit">
+        <View>
           <Serif size={38}>{m.title}</Serif>
           {m.why && <Mute style={{ fontSize: 15, marginTop: 8 }}>{m.why}</Mute>}
-        </Pressable>
+          <TextLink title="Edit or delete" onPress={() => setEditing(true)} />
+        </View>
       )}
       <Bar ratio={steps.length ? done.length / steps.length : 0} color={C.mint} />
-      <Mute style={{ fontSize: 13 }}>{done.length} of {steps.length} steps done · hold the title to edit</Mute>
+      <Mute style={{ fontSize: 13 }}>{done.length} of {steps.length} steps done</Mute>
 
       {next ? (
         <Card raised style={{ gap: 12, padding: 22 }}>
@@ -76,12 +78,12 @@ export default function MissionDetail() {
             </Pressable>
           ))}
           <Row>
-            <PopButton title="Done" variant="mint" style={{ flex: 1 }} onPress={() => { success(); completeItem(next.id); }} />
-            {subs.length === 0 && <PopButton title="Split" variant="ghost" style={{ flex: 1 }} onPress={() => splitItem(next)} />}
+            <PopButton title="Done" variant="mint" style={{ flex: 1 }} onPress={() => { success(); finishItem(next); }} />
+            {subs.length === 0 && <PopButton title="Split up" variant="ghost" style={{ flex: 1 }} onPress={() => splitItem(next)} />}
           </Row>
         </Card>
       ) : (
-        <Card><Body>All steps done. Add the next one, or archive this mission.</Body></Card>
+        <Card><Body>All steps done. Add the next one, or archive this goal.</Body></Card>
       )}
 
       <Row>
@@ -99,7 +101,7 @@ export default function MissionDetail() {
           <Body style={{ flex: 1, color: C.mute }}>{i.title}</Body>
           <Arrow label="Move up" onPress={() => move(i, -1)} t="↑" />
           {n < rest.length - 1 && <Arrow label="Move down" onPress={() => move(i, 1)} t="↓" />}
-          <Arrow label="Delete step" onPress={() => store.remove(i.id)} t="×" />
+          <Arrow label="Delete step" onPress={() => removeWithUndo(i)} t="×" />
         </Row>
       ))}
 
@@ -109,9 +111,10 @@ export default function MissionDetail() {
         </Pressable>
       )}
       {showDone && done.map(i => (
-        <Pressable key={i.id} onLongPress={() => store.update<Item>(i.id, { doneAt: undefined })}>
-          <Body style={{ color: C.dim, textDecorationLine: 'line-through' }}>{i.title}</Body>
-        </Pressable>
+        <Row key={i.id}>
+          <Body style={{ flex: 1, color: C.mute, textDecorationLine: 'line-through' }}>{i.title}</Body>
+          <TextLink title="Undo" onPress={() => store.update<Item>(i.id, { doneAt: undefined })} />
+        </Row>
       ))}
     </ScrollView>
   );
@@ -119,7 +122,7 @@ export default function MissionDetail() {
 
 function Arrow({ t, onPress, label }: { t: string; onPress: () => void; label: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityLabel={label} hitSlop={8} style={{ width: 36, height: 36, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
+    <Pressable onPress={onPress} accessibilityLabel={label} hitSlop={8} style={{ width: 44, height: 44, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
       <Text style={{ color: C.ink, fontFamily: F.bold, fontSize: 16 }}>{t}</Text>
     </Pressable>
   );
